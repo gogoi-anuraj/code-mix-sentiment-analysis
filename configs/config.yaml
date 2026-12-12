@@ -12,8 +12,12 @@ paths:
 
 data:
   dataset: sentimix_hinglish
+  # Official SemEval-2020 Task 9 release on Zenodo (CC BY 4.0), DOI 10.5281/zenodo.3974927
+  sentimix_url: https://zenodo.org/records/3974927/files/Semeval_2020_task9_data.zip?download=1
+  sentimix_md5: 4d93553c213b3a966b6d55b7a7c03be7
   labels: [negative, neutral, positive]
   lang_tags: [Hin, Eng, O]
+  fallback_split_size: 3000
   # Optional evaluation-only set (native-script Hindi). Never used for training.
   zero_shot_eval: ai4bharat/IndicSentiment
 
