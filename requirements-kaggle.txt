@@ -1,0 +1,4 @@
+# Only what Kaggle's image does not already have.
+# Never reinstall torch on Kaggle: it can break the GPU build.
+emoji>=2.8
+ctranslate2>=4.0

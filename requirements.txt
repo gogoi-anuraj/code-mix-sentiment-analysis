@@ -1,0 +1,18 @@
+# Full dependency list for a local machine or the deployed app.
+# On Kaggle, most of these are preinstalled: install requirements-kaggle.txt instead.
+# After Part 0 works, record exact versions with `pip freeze` and pin them here.
+torch>=2.1
+transformers>=4.40
+datasets>=2.18
+scikit-learn>=1.3
+pandas>=2.0
+numpy>=1.24
+pyyaml>=6.0
+tqdm>=4.66
+emoji>=2.8
+ctranslate2>=4.0
+huggingface_hub>=0.20
+matplotlib>=3.7
+plotly>=5.18
+streamlit>=1.30
+pytest>=7.4

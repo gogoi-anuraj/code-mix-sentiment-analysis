@@ -1,0 +1,23 @@
+# Data and model weights never go to GitHub (weights go to Hugging Face Hub)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+models/*
+!models/.gitkeep
+*.pt
+*.pth
+*.bin
+*.safetensors
+
+# Python and notebooks
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Secrets and local environments
+.env
+*.token
+.venv/
+venv/

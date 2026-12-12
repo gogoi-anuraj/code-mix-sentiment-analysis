@@ -1,0 +1,73 @@
+project:
+  name: codemix
+  seed: 42                 # default seed for single runs
+  seeds: [42, 43, 44]      # LSTM-family models are trained once per seed
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  models_dir: models
+  results_dir: results
+  results_log: results/results_log.csv
+
+data:
+  dataset: sentimix_hinglish
+  labels: [negative, neutral, positive]
+  lang_tags: [Hin, Eng, O]
+  # Optional evaluation-only set (native-script Hindi). Never used for training.
+  zero_shot_eval: ai4bharat/IndicSentiment
+
+preprocessing:
+  unicode_form: NFC
+  lowercase_roman: true    # lowercase Latin-script text only; Devanagari untouched
+  max_char_repeat: 2       # "bahuttt" -> "bahutt"
+  user_token: "<user>"
+  url_token: "<url>"
+  demojize: true           # emojis -> tokens like :smiling_face: for LSTM vocabularies
+
+transliteration:
+  # Which engine turns Romanized Hindi words into Devanagari.
+  #   ct2       : IndicXlit converted to CTranslate2 (runs on modern Python, no fairseq)
+  #   indicxlit : official ai4bharat-transliteration package (needs Python 3.8-3.10)
+  #   dakshina  : lookup table built from the Dakshina Hindi lexicon (fallback)
+  backend: ct2
+  ct2_repo: Singla0009/all-indic-transliteration
+  ct2_subdir: indicxlit_ct2_fp32
+  lang: hi
+  beam_size: 4
+  topk: 3
+
+lstm:
+  embed_dim: 300
+  hidden_dim: 128
+  num_layers: 1
+  dropout: 0.4
+  lr: 1.0e-3
+  batch_size: 64
+  max_len: 64
+  epochs: 15
+  patience: 3              # early stopping on validation Macro-F1
+  grad_clip: 1.0
+  min_word_freq: 2
+
+tagger:
+  char_embed_dim: 30
+  char_filters: 50
+  char_kernel: 3
+  word_embed_dim: 100
+  hidden_dim: 128
+  dropout: 0.3
+  lr: 1.0e-3
+  batch_size: 32
+  epochs: 20
+  patience: 4
+
+transformer:
+  model_name: google/muril-base-cased
+  lr: 2.0e-5
+  batch_size: 16
+  epochs: 4
+  max_len: 128
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  fp16: true
