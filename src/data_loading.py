@@ -45,6 +45,7 @@ SPLIT_KEYWORDS = [
 ]
 
 
+# download ----
 
 def md5sum(path: Path) -> str:
     h = hashlib.md5()
@@ -79,7 +80,7 @@ def download_sentimix(raw_dir: Path, url: str, md5: str | None = None) -> Path:
     return out_dir
 
 
-#  parsing ----
+# parsing ----
 
 def _split_line(line: str) -> list[str]:
     parts = line.split("\t")
@@ -306,9 +307,30 @@ def save_splits(frames: dict, out_dir: Path, report: dict | None = None) -> None
     print("Saved:", ", ".join(f"{s}.jsonl ({len(df)})" for s, df in frames.items()))
 
 
+SPLITS = ("train", "val", "test")
+
+
 def load_processed(processed_dir: Path) -> dict:
     """Read the saved splits back (used by every later part)."""
     return {
         s: pd.read_json(Path(processed_dir) / f"{s}.jsonl", lines=True, dtype={"id": str})
-        for s in ("train", "val", "test")
+        for s in SPLITS
     }
+
+
+def ensure_processed(cfg: dict, verbose: bool = True) -> dict:
+    """Return the processed splits, downloading and building them if missing.
+
+    Each Kaggle notebook has its own /kaggle/working, so later notebooks rebuild
+    the data (a 3 MB download, under a minute) instead of depending on Part 1's output.
+    The result is identical every time: fixed files, fixed checksum, fixed seed.
+    """
+    processed = Path(cfg["paths"]["processed_dir"])
+    if not all((processed / f"{s}.jsonl").exists() for s in SPLITS):
+        release = download_sentimix(cfg["paths"]["raw_dir"], cfg["data"]["sentimix_url"], cfg["data"]["sentimix_md5"])
+        frames, report = load_sentimix(
+            release, seed=cfg["project"]["seed"],
+            fallback_size=cfg["data"]["fallback_split_size"], verbose=verbose,
+        )
+        save_splits(frames, processed, report)
+    return load_processed(processed)
