@@ -24,10 +24,20 @@ data:
 preprocessing:
   unicode_form: NFC
   lowercase_roman: true    # lowercase Latin-script text only; Devanagari untouched
-  max_char_repeat: 2       # "bahuttt" -> "bahutt"
-  user_token: "<user>"
-  url_token: "<url>"
-  demojize: true           # emojis -> tokens like :smiling_face: for LSTM vocabularies
+  max_char_repeat: 2       # "bahuttt" -> "bahutt", "!!!!" -> "!!"
+  user_token: "<user>"     # "@ vinod _ bansal" -> <user>
+  url_token: "<url>"       # "https // t . co / X" -> <url>
+  hashtag_mode: word       # "# NewIndia" -> "newindia" ("keep" gives "#newindia")
+  drop_rt: true            # retweet marker
+  drop_ellipsis: true      # "…" left by Twitter's 140-character truncation
+  split_emojis: true       # "😔😭" -> "😔 😭", each its own token
+  collapse_placeholders: true   # "<user> <user> <user>" -> "<user>"
+  # The text_transformer view writes emojis as words and placeholders as below
+  transformer_user: "@user"
+  transformer_url: "http"
+  # Tweets with 2+ accented Latin letters (e.g. Czech) are flagged as noise.
+  noise_accent_chars: 2
+  drop_noisy_from_train: true   # val and test are never filtered
 
 transliteration:
   # Which engine turns Romanized Hindi words into Devanagari.
