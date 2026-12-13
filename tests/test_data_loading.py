@@ -94,3 +94,20 @@ def test_writing_style():
     assert writing_style(["यार", "movie"], ["Hin", "Eng"]) == "code_mixed_native"
     assert writing_style(["yaar", "kya"], ["Hin", "Hin"]) == "romanized_hindi"
     assert writing_style(["nice", "movie"], ["Eng", "Eng"]) == "english"
+
+
+def test_mojibake_test_file_is_repaired(tmp_path):
+    """The official test file is UTF-8 text read as Windows-1252."""
+    from src.data_loading import count_mojibake
+
+    def broken(s):
+        return s.encode("utf-8").decode("cp1252")
+
+    p = tmp_path / "test.txt"
+    p.write_text(
+        f"meta\t1\tpositive\ntou\tHin\n{broken('😅')}\tO\nwait\tEng\n{broken('…')}\tO\n\n", encoding="utf-8"
+    )
+    tweets = parse_conll(p)
+    assert tweets[0]["tokens"] == ["tou", "😅", "wait", "…"]
+    assert count_mojibake([t["text"] for t in tweets]) == 0
+    assert count_mojibake([broken("yaar 😂")]) == 1

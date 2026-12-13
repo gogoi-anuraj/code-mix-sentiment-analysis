@@ -1,4 +1,4 @@
-"""Preprocessing tests. Most inputs are real SentiMix tweets from the EDA."""
+"""Preprocessing tests. Most inputs are real SentiMix tweets from the Part 1 EDA."""
 
 import sys
 from pathlib import Path
@@ -74,3 +74,23 @@ def test_noise_flag_catches_czech_not_hinglish():
     assert is_noisy("nen á vist bolest vztek smutek zmatek osam ě lost beznad ě j")
     assert not is_noisy("Haan yaar neha kab karega woh post")
     assert not is_noisy("café wala scene tha")                  # one accent is allowed
+
+
+def test_devanagari_retagged_as_hindi():
+    ct, cg, st = clean_tokens(["मेरे", "#चम्पारण", "का", "yaar"], ["O", "O", "O", "Hin"])
+    assert ct == ["मेरे", "चम्पारण", "का", "yaar"]       # joined hashtag loses its '#'
+    assert cg == ["Hin", "Hin", "Hin", "Hin"]
+    assert st["devanagari_retagged"] == 3
+
+
+def test_truncated_link_leftover_absorbed():
+    ct, _, _ = run("shekhar gupta confession https // t . co /…")
+    assert ct == ["shekhar", "gupta", "confession", "<url>"]
+    ct, _, _ = run("wow https // t . co / vd3 …")
+    assert ct == ["wow", "<url>"]
+
+
+def test_curly_apostrophe_matches_straight():
+    a, _, _ = run("they aren ’ t real")
+    b, _, _ = run("they aren ' t real")
+    assert a == b

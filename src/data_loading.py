@@ -14,6 +14,11 @@ The loader does not rely on exact file names. It reads every text file in the
 release, keeps files whose tags contain Hindi (dropping the Spanglish task),
 guesses the split from the file name, and prints what it chose so you can check.
 
+Encoding repair: the official test file is mojibake (UTF-8 read as
+Windows-1252), e.g. "…" appears as "â€¦" and 😅 as "ðŸ˜…". Every token in
+every split goes through ftfy.fix_text, which repairs such text and leaves
+correct text unchanged, so all three splits are encoded the same way.
+
 Output: one JSONL file per split in data/processed with fields
 id, split, tokens, tags (Hin/Eng/O), raw_tags, text, label.
 """
@@ -28,7 +33,11 @@ import zipfile
 from collections import Counter
 from pathlib import Path
 
+import ftfy
 import pandas as pd
+
+# Bump when parsing changes, so stale processed files are rebuilt automatically.
+LOADER_VERSION = 2
 
 LABELS = {"negative", "neutral", "positive"}
 
@@ -45,7 +54,7 @@ SPLIT_KEYWORDS = [
 ]
 
 
-# download ----
+# ---------------------------------------------------------------- download ----
 
 def md5sum(path: Path) -> str:
     h = hashlib.md5()
@@ -80,7 +89,27 @@ def download_sentimix(raw_dir: Path, url: str, md5: str | None = None) -> Path:
     return out_dir
 
 
-# parsing ----
+# ----------------------------------------------------------------- parsing ----
+
+MOJIBAKE_MARKERS = ("â€", "ðŸ", "Ã", "à¤", "à¥", "à¨", "à©")
+
+
+def fix_encoding(token: str) -> str:
+    """Repair mojibake ("ðŸ˜…" -> "😅"); correct text is returned unchanged.
+
+    Only encoding is repaired: quotes, HTML entities and character widths are
+    left for preprocessing, so the stored tokens stay close to the release.
+    """
+    return ftfy.fix_text(
+        token, uncurl_quotes=False, unescape_html=False,
+        fix_character_width=False, fix_latin_ligatures=False, normalization=None,
+    )
+
+
+def count_mojibake(texts) -> int:
+    """How many texts still contain typical mojibake sequences."""
+    return sum(any(m in t for m in MOJIBAKE_MARKERS) for t in texts)
+
 
 def _split_line(line: str) -> list[str]:
     parts = line.split("\t")
@@ -116,7 +145,7 @@ def parse_conll(path: Path) -> list[dict]:
                     "raw_tags": [],
                 }
             elif cur is not None and parts[0]:
-                cur["tokens"].append(parts[0])
+                cur["tokens"].append(fix_encoding(parts[0]))
                 cur["raw_tags"].append(parts[1] if len(parts) > 1 else "O")
     flush()
 
@@ -245,7 +274,8 @@ def load_sentimix(root: Path, seed: int = 42, fallback_size: int = 3000, verbose
         df["id"] = df["id"].astype(str)
         frames[split] = df
 
-    report = {"source_files": {s: p.name for s, (p, _) in chosen.items()}, "notes": []}
+    report = {"loader_version": LOADER_VERSION,
+              "source_files": {s: p.name for s, (p, _) in chosen.items()}, "notes": []}
 
     # Join test labels from a separate file when the test file has none.
     if "test" in frames and frames["test"]["label"].isna().all():
@@ -290,6 +320,7 @@ def load_sentimix(root: Path, seed: int = 42, fallback_size: int = 3000, verbose
         report["duplicate_label_conflicts"][split] = int(conflicts)
         frames[split] = df[~dup].reset_index(drop=True)
 
+    report["mojibake_left"] = {s: count_mojibake(df["text"]) for s, df in frames.items()}
     report["sizes"] = {s: len(df) for s, df in frames.items()}
     report["label_counts"] = {s: df["label"].value_counts().to_dict() for s, df in frames.items()}
     report["raw_tag_counts"] = dict(Counter(r for df in frames.values() for tags in df["raw_tags"] for r in tags))
@@ -326,7 +357,9 @@ def ensure_processed(cfg: dict, verbose: bool = True) -> dict:
     The result is identical every time: fixed files, fixed checksum, fixed seed.
     """
     processed = Path(cfg["paths"]["processed_dir"])
-    if not all((processed / f"{s}.jsonl").exists() for s in SPLITS):
+    report_path = processed / "data_report.json"
+    current = report_path.exists() and json.loads(report_path.read_text()).get("loader_version") == LOADER_VERSION
+    if not current or not all((processed / f"{s}.jsonl").exists() for s in SPLITS):
         release = download_sentimix(cfg["paths"]["raw_dir"], cfg["data"]["sentimix_url"], cfg["data"]["sentimix_md5"])
         frames, report = load_sentimix(
             release, seed=cfg["project"]["seed"],

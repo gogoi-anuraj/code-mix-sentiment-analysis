@@ -39,6 +39,7 @@ preprocessing:
   # Tweets with 2+ accented Latin letters (e.g. Czech) are flagged as noise.
   noise_accent_chars: 2
   drop_noisy_from_train: true   # val and test are never filtered
+  retag_devanagari: true        # SentiMix tags every Devanagari word O; re-tag as Hin
 
 transliteration:
   # Which engine turns Romanized Hindi words into Devanagari.
@@ -59,7 +60,7 @@ lstm:
   dropout: 0.4
   lr: 1.0e-3
   batch_size: 64
-  max_len: 64
+  max_len: 32
   epochs: 15
   patience: 3              # early stopping on validation Macro-F1
   grad_clip: 1.0

@@ -13,6 +13,9 @@ What it fixes, based on the Part 1 EDA:
     bahuttt / !!!!!               -> bahutt / !!  (elongation capped at 2)
     😔😔😭                         -> 😔 😔 😭     (emojis become separate tokens)
 
+    #कबीर_साहेब  / curly ’   -> कबीर_साहेब / '  (joined hashtags, straight quotes)
+    Devanagari words tagged O -> tagged Hin (SentiMix tags all Devanagari as O)
+
 It never removes emojis or punctuation, because they carry sentiment.
 
 Each tweet gets two text views:
@@ -34,8 +37,9 @@ import pandas as pd
 from src.codemix import has_devanagari
 
 URL_START = {"http", "https"}
-URL_PARTS = {"//", ":", "/", ":/", "://", "t", ".", "co", "tco", "t.co"}
-ELLIPSIS = {"…", "…"}
+URL_PARTS = {"//", ":", "/", ":/", "://", "t", ".", "co", "tco", "t.co", "/…", "…"}
+ELLIPSIS = {"…"}
+QUOTES = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"'})
 HANDLE_PIECE = re.compile(r"[A-Za-z0-9_]+")
 ELONGATION = re.compile(r"(.)\1{2,}")
 ACCENTED = re.compile(r"[À-ɏ]")      # Latin letters with accents (á, ě, ů ...)
@@ -55,7 +59,11 @@ DEFAULTS = {
     "transformer_user": "@user",
     "transformer_url": "http",
     "noise_accent_chars": 2,
+    "retag_devanagari": True,        # Devanagari tokens tagged O in SentiMix -> Hin
 }
+
+# Bump when cleaning changes, so stale clean files are rebuilt automatically.
+CLEAN_VERSION = 2
 
 
 def _opts(cfg: dict | None) -> dict:
@@ -88,7 +96,7 @@ def clean_tokens(tokens: list[str], tags: list[str], cfg: dict | None = None):
     user, url = o["user_token"], o["url_token"]
     placeholders = {user, url}
 
-    toks = [unicodedata.normalize(o["unicode_form"], t).translate(INVISIBLE) for t in tokens]
+    toks = [unicodedata.normalize(o["unicode_form"], t).translate(INVISIBLE).translate(QUOTES) for t in tokens]
     pairs = [(t, g) for t, g in zip(toks, tags) if t.strip()]
     n = len(pairs)
     out: list[tuple[str, str]] = []
@@ -117,6 +125,8 @@ def clean_tokens(tokens: list[str], tags: list[str], cfg: dict | None = None):
                 j += 1
             if last_slash and j < n:
                 j += 1                                   # the short link id
+            while j < n and pairs[j][0] in ELLIPSIS | {"/…"}:
+                j += 1                                   # truncation right after a link
             out.append((url, "O"))
             stats["urls"] += 1
             i = j
@@ -142,6 +152,11 @@ def clean_tokens(tokens: list[str], tags: list[str], cfg: dict | None = None):
             i += 2
             continue
 
+        # Hashtags already joined to their word: "#कबीर_साहेब"
+        if tok.startswith("#") and len(tok) > 1 and o["hashtag_mode"] == "word":
+            tok = tok.lstrip("#")
+            stats["hashtags"] += 1
+
         out.extend(_split_emoji_token(tok, tag) if o["split_emojis"] else [(tok, tag)])
         i += 1
 
@@ -156,6 +171,9 @@ def clean_tokens(tokens: list[str], tags: list[str], cfg: dict | None = None):
                 tok = tok.lower()                        # no effect on Devanagari
         if emoji.is_emoji(tok):
             stats["emojis"] += 1
+        if o["retag_devanagari"] and tag != "Hin" and has_devanagari(tok):
+            tag = "Hin"
+            stats["devanagari_retagged"] += 1
         cleaned.append((tok, tag))
 
     # Cap runs of the same emoji or placeholder ("😂 😂 😂 😂" -> "😂 😂")
@@ -221,7 +239,9 @@ def ensure_clean(cfg: dict, verbose: bool = True) -> dict:
     from src.data_loading import SPLITS, ensure_processed
 
     clean_dir = Path(cfg["paths"]["clean_dir"])
-    if all((clean_dir / f"{s}.jsonl").exists() for s in SPLITS):
+    version_file = clean_dir / "clean_version.txt"
+    current = version_file.exists() and version_file.read_text().strip() == str(CLEAN_VERSION)
+    if current and all((clean_dir / f"{s}.jsonl").exists() for s in SPLITS):
         return {s: pd.read_json(clean_dir / f"{s}.jsonl", lines=True, dtype={"id": str}) for s in SPLITS}
 
     pcfg = cfg.get("preprocessing", {})
@@ -243,4 +263,5 @@ def save_clean(frames: dict, clean_dir: Path) -> None:
     clean_dir.mkdir(parents=True, exist_ok=True)
     for split, df in frames.items():
         df.to_json(clean_dir / f"{split}.jsonl", orient="records", lines=True, force_ascii=False)
+    (clean_dir / "clean_version.txt").write_text(str(CLEAN_VERSION))
     print("Saved clean splits:", ", ".join(f"{s} ({len(d)})" for s, d in frames.items()), "->", clean_dir)
