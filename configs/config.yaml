@@ -6,6 +6,7 @@ project:
 paths:
   raw_dir: data/raw
   processed_dir: data/processed
+  clean_dir: data/processed/clean
   models_dir: models
   results_dir: results
   results_log: results/results_log.csv
