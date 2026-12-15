@@ -10,6 +10,7 @@ paths:
   models_dir: models
   results_dir: results
   results_log: results/results_log.csv
+  predictions_dir: results/predictions
 
 data:
   dataset: sentimix_hinglish
@@ -52,6 +53,15 @@ transliteration:
   lang: hi
   beam_size: 4
   topk: 3
+
+baselines:
+  # TF-IDF features on text_clean. Word n-grams use whitespace tokens (placeholders
+  # and emojis stay whole); char n-grams (char_wb) catch spelling variants.
+  word_ngrams: [1, 2]
+  char_ngrams: [2, 5]
+  min_df: 2
+  sublinear_tf: true
+  C_grid: [0.03, 0.1, 0.3, 1, 3, 10]   # tuned on validation Macro-F1
 
 lstm:
   embed_dim: 300
