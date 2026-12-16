@@ -24,8 +24,8 @@ from sklearn.metrics import accuracy_score, confusion_matrix, precision_recall_f
 
 LOG_COLUMNS = [
     "run_id", "timestamp", "part", "model", "input", "approach", "seed", "split", "n",
-    "accuracy", "macro_f1", "weighted_f1",
-    "f1_negative", "f1_neutral", "f1_positive",
+    "accuracy", "macro_f1", "macro_f1_ci_low", "macro_f1_ci_high", "macro_f1_novel", "n_novel",
+    "weighted_f1", "f1_negative", "f1_neutral", "f1_positive",
     "precision_macro", "recall_macro", "params", "notes",
 ]
 
@@ -46,6 +46,50 @@ def compute_metrics(y_true, y_pred, labels: list[str]) -> dict:
         m[f"precision_{lab}"] = float(p[i])
         m[f"recall_{lab}"] = float(r[i])
         m[f"f1_{lab}"] = float(f[i])
+    return m
+
+
+def bootstrap_ci(y_true, y_pred, labels: list[str], n_samples: int = 1000, seed: int = 42,
+                 level: float = 0.95) -> tuple[float, float]:
+    """95% confidence interval for Macro-F1 by resampling tweets with replacement.
+
+    If two models' intervals overlap heavily, the gap between them may be noise.
+    """
+    from sklearn.metrics import f1_score
+
+    yt, yp = np.asarray(list(y_true)), np.asarray(list(y_pred))
+    rng = np.random.default_rng(seed)
+    scores = np.empty(n_samples)
+    for i in range(n_samples):
+        idx = rng.integers(0, len(yt), len(yt))
+        scores[i] = f1_score(yt[idx], yp[idx], labels=labels, average="macro", zero_division=0)
+    alpha = (1 - level) / 2
+    return float(np.quantile(scores, alpha)), float(np.quantile(scores, 1 - alpha))
+
+
+def similarity_to_train(train_texts, texts, chunk: int = 500) -> np.ndarray:
+    """Cosine similarity of each text to its closest training text (char 3-5 gram TF-IDF)."""
+    from sklearn.feature_extraction.text import TfidfVectorizer
+
+    vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=2, sublinear_tf=True)
+    T_tr = vec.fit_transform(list(train_texts))
+    T = vec.transform(list(texts))
+    return np.concatenate([
+        (T[i:i + chunk] @ T_tr.T).max(axis=1).toarray().ravel() for i in range(0, T.shape[0], chunk)
+    ])
+
+
+def evaluate_split(y_true, y_pred, labels: list[str], novel_mask=None, n_boot: int = 1000,
+                   seed: int = 42) -> dict:
+    """compute_metrics plus a bootstrap interval and the score on novel tweets only."""
+    m = compute_metrics(y_true, y_pred, labels)
+    if n_boot:
+        m["macro_f1_ci_low"], m["macro_f1_ci_high"] = bootstrap_ci(y_true, y_pred, labels, n_boot, seed)
+    if novel_mask is not None:
+        mask = np.asarray(novel_mask, dtype=bool)
+        yt, yp = np.asarray(list(y_true))[mask], np.asarray(list(y_pred))[mask]
+        m["macro_f1_novel"] = compute_metrics(yt, yp, labels)["macro_f1"]
+        m["n_novel"] = int(mask.sum())
     return m
 
 
@@ -77,7 +121,8 @@ def log_result(cfg: dict, *, run_id: str, part: str, model: str, split: str, met
     row.update({k: metrics.get(k) for k in LOG_COLUMNS if k in metrics})
     new = pd.DataFrame([row], columns=LOG_COLUMNS)
     if path.exists():
-        log = pd.concat([pd.read_csv(path), new], ignore_index=True)
+        old = pd.read_csv(path).reindex(columns=LOG_COLUMNS)    # older logs gain the new columns
+        log = pd.concat([old, new], ignore_index=True)
     else:
         log = new
     log.to_csv(path, index=False)
@@ -100,6 +145,13 @@ def save_predictions(cfg: dict, run_id: str, split: str, df: pd.DataFrame, y_pre
     path = folder / f"{run_id}_{split}.csv"
     out.to_csv(path, index=False)
     return path
+
+
+def load_predictions(cfg: dict, model_prefix: str, split: str) -> pd.DataFrame | None:
+    """Latest saved predictions whose run id starts with model_prefix (e.g. 'tfidf_svm')."""
+    folder = Path(cfg["paths"]["predictions_dir"])
+    files = sorted(folder.glob(f"{model_prefix}_*_{split}.csv")) if folder.exists() else []
+    return pd.read_csv(files[-1], dtype={"id": str}) if files else None
 
 
 def time_inference(predict_fn, texts, repeats: int = 3) -> float:
