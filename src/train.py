@@ -27,6 +27,13 @@ import torch.nn as nn
 from sklearn.metrics import f1_score
 
 
+def to_device(x, device):
+    """Move a tensor, or a tuple of tensors (word ids, char ids), to the device."""
+    if isinstance(x, (tuple, list)):
+        return tuple(t.to(device) for t in x)
+    return x.to(device)
+
+
 @torch.no_grad()
 def predict(model: nn.Module, loader, device, return_attention: bool = False):
     """Class probabilities [N, C] (and attention weights per tweet) in loader order."""
@@ -34,7 +41,7 @@ def predict(model: nn.Module, loader, device, return_attention: bool = False):
     probs, attns, loss_sum, n = [], [], 0.0, 0
     loss_fn = nn.CrossEntropyLoss(reduction="sum")
     for ids, lengths, y in loader:
-        ids, y = ids.to(device), y.to(device)
+        ids, y = to_device(ids, device), y.to(device)
         if return_attention:
             logits, w = model(ids, lengths, return_attention=True)
             if w is not None:
@@ -66,7 +73,7 @@ def train_model(model: nn.Module, loaders: dict, device, *, epochs: int = 15, lr
         model.train()
         total, n = 0.0, 0
         for ids, lengths, y in loaders["train"]:
-            ids, y = ids.to(device), y.to(device)
+            ids, y = to_device(ids, device), y.to(device)
             opt.zero_grad()
             loss = loss_fn(model(ids, lengths), y)
             loss.backward()

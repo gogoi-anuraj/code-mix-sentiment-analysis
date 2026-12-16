@@ -83,6 +83,21 @@ lstm:
   grad_clip: 1.0
   min_word_freq: 2         # words seen once in train become <unk>
 
+lstm_tuning:
+  # the LSTMs get the same treatment TF-IDF got, a small
+  # search on validation, then the winner is confirmed with 3 seeds.
+  grid:
+    embed_dim: [100, 300]
+    dropout: [0.4, 0.6]
+    word_dropout: [0.0, 0.1]
+  # Character-aware model: each word's vector = word embedding + a char-CNN
+  # summary of its letters, so "bhut" still gets a vector close to "bahut".
+  char_embed_dim: 30
+  char_filters: 64
+  char_kernel: 3
+  max_word_len: 20         # longer words are cut (covers almost every token)
+  char_min_freq: 2
+
 
 tagger:
   char_embed_dim: 30
