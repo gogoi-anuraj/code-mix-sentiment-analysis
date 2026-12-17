@@ -58,6 +58,8 @@ transliteration:
   lambda_grid: [0.0, 0.1, 0.25, 0.5, 1.0, 2.0, 4.0]
   min_word_len: 2           # single letters (k, h, u) are left as they are
   skip_no_vowel: true       # bjp, bc, pm stay in Roman script (acronyms, slang)
+  short_word_len: 3         # words this short ...
+  short_needs_known: true
   eval_repo: ai4bharat/Aksharantar
   eval_file: hin.zip
   eval_words: 2000          # words sampled per split
