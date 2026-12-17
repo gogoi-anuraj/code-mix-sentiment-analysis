@@ -1,3 +1,4 @@
 emoji>=2.8
 ctranslate2>=4.0
 ftfy>=6.1
+wordfreq>=3.0
