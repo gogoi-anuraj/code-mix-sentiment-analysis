@@ -27,6 +27,10 @@ class FakeEngine:
         "yaar": (["यार"], [-0.05]),
         "bahut": (["बहुत"], [-0.05]),
         "bohot": (["बहोत", "बहुत"], [-0.10, -0.20]),
+        # real Part 6 outputs: right answer deep in the list, or absent
+        "ki": (["ईकेआई", "इकेआई", "इकी", "इकि", "इकेआइ", "ईकेआइ", "कीआई", "की"],
+               [-0.33, -0.44, -0.60, -0.65, -0.78, -0.78, -0.84, -0.88]),
+        "sir": (["इसिर", "ईसिर", "इसीर"], [-0.29, -0.46, -0.52]),
     }
 
     def __init__(self):
@@ -37,7 +41,7 @@ class FakeEngine:
         return [tuple(x[:topk] for x in self.TABLE.get(w, ([w + "?"], [0.0]))) for w in words]
 
 
-FREQ = {"कल": 5.6, "काल": 5.3, "दोस्त": 5.2, "बहुत": 6.3, "यार": 5.5}.get
+FREQ = {"कल": 5.6, "काल": 5.3, "दोस्त": 5.2, "बहुत": 6.3, "यार": 5.5, "की": 7.4}.get
 
 
 def freq(word):
@@ -109,3 +113,16 @@ def test_scores_and_edit_distance():
 def test_real_hindi_frequencies():
     f = HindiFrequency("hi")
     assert f("कल") > f("काल") > 0 and f("डोस्ट") == 0
+
+
+def test_short_words_use_deep_candidates_or_stay_roman():
+    span = SpanTransliterator(FakeEngine(), freq=freq, lam=0.25, topk=10)
+    # की is 8th with the model, but its frequency lifts it to first
+    assert span.normalize(["ki"], ["Hin"]) == ["की"]
+    # no known Hindi word among the candidates: keep the Roman word
+    assert span.normalize(["sir"], ["Hin"]) == ["sir"] and "sir" in span.kept_short
+    # with only 5 candidates की is never seen, and the rule keeps "ki" in Roman instead of ईकेआई
+    assert SpanTransliterator(FakeEngine(), freq=freq, lam=0.25, topk=5).normalize(["ki"], ["Hin"]) == ["ki"]
+    # the rule can be switched off
+    off = SpanTransliterator(FakeEngine(), freq=freq, lam=0.25, topk=5, short_needs_known=False)
+    assert off.normalize(["ki"], ["Hin"]) == ["ईकेआई"]

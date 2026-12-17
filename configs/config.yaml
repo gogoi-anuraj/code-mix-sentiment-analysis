@@ -52,9 +52,9 @@ transliteration:
   lang: hi
   device: auto              # GPU if CTranslate2 can use it, else CPU
   beam_size: 5
-  topk: 5                   # candidates per word, re-ranked by Hindi word frequency
+  topk: 10                   # candidates per word, re-ranked by Hindi word frequency
   rescore: true
-  rescore_lambda: 1.0       # weight of word frequency; Part 6 tunes it on held-out pairs
+  rescore_lambda: 0.25       # weight of word frequency;
   lambda_grid: [0.0, 0.1, 0.25, 0.5, 1.0, 2.0, 4.0]
   min_word_len: 2           # single letters (k, h, u) are left as they are
   skip_no_vowel: true       # bjp, bc, pm stay in Roman script (acronyms, slang)

@@ -25,14 +25,28 @@ class CT2Transliterator:
         import ctranslate2
         from huggingface_hub import snapshot_download
 
-        if device == "auto":
-            device = "cuda" if ctranslate2.get_cuda_device_count() > 0 else "cpu"
-        local = snapshot_download(repo_id=repo_id, allow_patterns=f"{subdir}/*")
-        self.model = ctranslate2.Translator(os.path.join(local, subdir), device=device)
-        self.device = device
+        local = os.path.join(snapshot_download(repo_id=repo_id, allow_patterns=f"{subdir}/*"), subdir)
         self.prefix = f"__{lang}__"
         self.beam_size = beam_size
         self._cache: dict[tuple[str, int], tuple[list[str], list[float]]] = {}
+        self.model, self.device = None, "cpu"
+
+        if device in ("auto", "cuda"):
+            # A GPU can be visible while the CUDA libraries CTranslate2 needs are missing
+            # (e.g. "libcublas.so.12 is not found"). That only shows up on the first
+            # translation, so run a tiny one now and fall back to CPU if it fails.
+            try:
+                if ctranslate2.get_cuda_device_count() == 0:
+                    raise RuntimeError("no CUDA device")
+                model = ctranslate2.Translator(local, device="cuda")
+                model.translate_batch([[self.prefix, "a"]], beam_size=1)
+                self.model, self.device = model, "cuda"
+            except Exception as e:                      # noqa: BLE001
+                if device == "cuda":
+                    raise
+                print(f"Transliterator: GPU not usable ({str(e).splitlines()[0]}); using CPU.")
+        if self.model is None:
+            self.model = ctranslate2.Translator(local, device="cpu")
 
     def translit_scored(self, words: list[str], topk: int = 1, batch_size: int = 256):
         """For each word: (candidates, model scores), best first. Non-words come back unchanged."""
@@ -115,19 +129,26 @@ def should_transliterate(token: str, tag: str, min_len: int = 2, skip_no_vowel: 
 
 
 class SpanTransliterator:
-    def __init__(self, engine, freq=None, lam: float = 1.0, topk: int = 5, min_len: int = 2,
-                 skip_no_vowel: bool = True):
+    def __init__(self, engine, freq=None, lam: float = 1.0, topk: int = 10, min_len: int = 2,
+                 skip_no_vowel: bool = True, short_len: int = 3, short_needs_known: bool = True):
         self.engine, self.freq, self.lam, self.topk = engine, freq, lam, topk
         self.min_len, self.skip_no_vowel = min_len, skip_no_vowel
+        self.short_len, self.short_needs_known = short_len, short_needs_known
         self._best: dict[str, str] = {}
+        self.kept_short: set[str] = set()
 
     def best(self, words: list[str]) -> list[str]:
-        """Best Devanagari form for each word (cached)."""
+        """Best Devanagari form for each word (cached). May return the Roman word unchanged."""
         todo = sorted({w for w in words if w not in self._best})
         if todo:
             for w, (cands, scores) in zip(todo, self.engine.translit_scored(todo, self.topk)):
                 ranked = rerank(cands, scores, self.freq, self.lam) if self.freq else cands
-                self._best[w] = ranked[0]
+                choice = ranked[0]
+                if (self.freq and self.short_needs_known and len(w) <= self.short_len
+                        and self.freq(choice) == 0):
+                    choice = w                    # no real Hindi word found: keep the Roman spelling
+                    self.kept_short.add(w)
+                self._best[w] = choice
         return [self._best[w] for w in words]
 
     def prepare(self, token_lists, tag_lists) -> int:
@@ -247,7 +268,8 @@ def ensure_normalized(cfg: dict, verbose: bool = True) -> dict:
     pred_tags = {s: tagger.tag_batch(list(df["tokens_clean"])) for s, df in data.items()}
     span = SpanTransliterator(load_transliterator(cfg), HindiFrequency(t["lang"]) if t["rescore"] else None,
                               lam=t["rescore_lambda"], topk=t["topk"], min_len=t["min_word_len"],
-                              skip_no_vowel=t["skip_no_vowel"])
+                              skip_no_vowel=t["skip_no_vowel"], short_len=t["short_word_len"],
+                              short_needs_known=t["short_needs_known"])
     if verbose:
         print("Transliterating Hindi words (tagger tags and gold tags)...")
     frames = normalize_frames(data, span, {"pred": pred_tags, "gold": {s: df["tags_clean"] for s, df in data.items()}})
