@@ -154,6 +154,16 @@ def load_predictions(cfg: dict, model_prefix: str, split: str) -> pd.DataFrame |
     return pd.read_csv(files[-1], dtype={"id": str}) if files else None
 
 
+def append_row(path: Path, row: dict) -> pd.DataFrame:
+    """Append one row to a CSV log (created if missing). Empty fields are left blank."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    new = pd.DataFrame([row]).dropna(axis=1, how="all")
+    log = pd.concat([pd.read_csv(path), new], ignore_index=True) if path.exists() else new
+    log.to_csv(path, index=False)
+    return log
+
+
 def align_to(pred_df: pd.DataFrame, df: pd.DataFrame) -> np.ndarray:
     """Row positions in df for each saved prediction. Raises if any id is missing.
 

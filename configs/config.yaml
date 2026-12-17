@@ -7,6 +7,7 @@ paths:
   raw_dir: data/raw
   processed_dir: data/processed
   clean_dir: data/processed/clean
+  norm_dir: data/processed/norm
   models_dir: models
   results_dir: results
   results_log: results/results_log.csv
@@ -43,16 +44,23 @@ preprocessing:
   retag_devanagari: true        # SentiMix tags every Devanagari word O; re-tag as Hin
 
 transliteration:
-  # Which engine turns Romanized Hindi words into Devanagari.
+  # Romanized Hindi words -> Devanagari, only for words the tagger marks Hin.
   #   ct2       : IndicXlit converted to CTranslate2 (runs on modern Python, no fairseq)
-  #   indicxlit : official ai4bharat-transliteration package (needs Python 3.8-3.10)
-  #   dakshina  : lookup table built from the Dakshina Hindi lexicon (fallback)
   backend: ct2
   ct2_repo: Singla0009/all-indic-transliteration
   ct2_subdir: indicxlit_ct2_fp32
   lang: hi
-  beam_size: 4
-  topk: 3
+  device: auto              # GPU if CTranslate2 can use it, else CPU
+  beam_size: 5
+  topk: 5                   # candidates per word, re-ranked by Hindi word frequency
+  rescore: true
+  rescore_lambda: 1.0       # weight of word frequency; Part 6 tunes it on held-out pairs
+  lambda_grid: [0.0, 0.1, 0.25, 0.5, 1.0, 2.0, 4.0]
+  min_word_len: 2           # single letters (k, h, u) are left as they are
+  skip_no_vowel: true       # bjp, bc, pm stay in Roman script (acronyms, slang)
+  eval_repo: ai4bharat/Aksharantar
+  eval_file: hin.zip
+  eval_words: 2000          # words sampled per split
 
 evaluation:
   bootstrap_samples: 1000      # for 95% confidence intervals on Macro-F1

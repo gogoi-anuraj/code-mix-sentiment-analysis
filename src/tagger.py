@@ -297,11 +297,9 @@ def tag_metrics(gold_lists, pred_lists, token_lists, train_words: set | None = N
 
 
 def log_tagger_result(cfg: dict, row: dict) -> pd.DataFrame:
-    path = Path(cfg["paths"]["results_dir"]) / "tagger_results.csv"
-    new = pd.DataFrame([row])
-    log = pd.concat([pd.read_csv(path), new], ignore_index=True) if path.exists() else new
-    log.to_csv(path, index=False)
-    return log
+    from src.evaluate import append_row
+
+    return append_row(Path(cfg["paths"]["results_dir"]) / "tagger_results.csv", row)
 
 
 # --------------------------------------------------------- inference wrapper ----
