@@ -154,6 +154,19 @@ def load_predictions(cfg: dict, model_prefix: str, split: str) -> pd.DataFrame |
     return pd.read_csv(files[-1], dtype={"id": str}) if files else None
 
 
+def align_to(pred_df: pd.DataFrame, df: pd.DataFrame) -> np.ndarray:
+    """Row positions in df for each saved prediction. Raises if any id is missing.
+
+    pandas' get_indexer returns -1 for a missing id, and numpy treats -1 as
+    "the last element", so a mismatch would silently select the wrong rows.
+    """
+    idx = pd.Index(df["id"].astype(str)).get_indexer(pred_df["id"].astype(str))
+    missing = int((idx == -1).sum())
+    if missing:
+        raise ValueError(f"{missing} prediction ids are not in this split: predictions and data do not match")
+    return idx
+
+
 def time_inference(predict_fn, texts, repeats: int = 3) -> float:
     """Median milliseconds per text for predict_fn(texts), on the current device."""
     runs = []

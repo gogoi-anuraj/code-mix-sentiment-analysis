@@ -100,12 +100,18 @@ lstm_tuning:
 
 
 tagger:
+  tags: [Hin, Eng, O]
+  word_embed_dim: 100
   char_embed_dim: 30
   char_filters: 50
   char_kernel: 3
-  word_embed_dim: 100
   hidden_dim: 128
   dropout: 0.3
+  word_dropout: 0.1        # practise tagging words as if unseen, using letters and context
+  min_word_freq: 2
+  char_min_freq: 2
+  max_word_len: 20
+  max_len: 128             # tagging needs every word, so this only guards against extreme inputs
   lr: 1.0e-3
   batch_size: 32
   epochs: 20
