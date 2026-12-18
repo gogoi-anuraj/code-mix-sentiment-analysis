@@ -77,10 +77,13 @@ def test_low_confidence_threshold():
         k = 0 if ok else 1
         probs[i, k] = c
         probs[i, [j for j in range(3) if j != k]] = (1 - c) / 2
+    # accuracy below t is about (0.34 + t) / 2: under 0.6 until t ≈ 0.86, under 0.5 until t ≈ 0.66
+    t60 = low_confidence_threshold(probs, y, min_accuracy=0.6)
+    assert 0.75 <= t60 <= 0.9
     t = low_confidence_threshold(probs, y)
-    assert 0.75 <= t <= 0.9          # accuracy below t is about (0.34 + t) / 2, under 0.6 until t ≈ 0.86
+    assert 0.55 <= t <= 0.7
     below = probs.max(1) < t
-    assert (probs[below].argmax(1) == 0).mean() < 0.6
+    assert (probs[below].argmax(1) == 0).mean() < 0.5
 
 
 def test_build_space_folder(tmp_path):

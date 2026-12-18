@@ -44,8 +44,9 @@ with left:
     st.markdown(badge(r["label"]), unsafe_allow_html=True)
     st.metric("Confidence", f"{r['confidence'] * 100:.0f}%")
     if r["low_confidence"]:
-        st.info(f"Low confidence: on validation tweets, this model was right less than 60% of the time "
-                f"when its confidence was under {r['threshold'] * 100:.0f}%.")
+        acc = app.meta.get("low_confidence_min_accuracy", 0.5)
+        st.info(f"Low confidence: on validation tweets, this model was right less than {acc * 100:.0f}% of the "
+                f"time when its confidence was under {r['threshold'] * 100:.0f}%.")
 with right:
     labels = list(r["proba"])
     vals = [r["proba"][l] * 100 for l in labels]

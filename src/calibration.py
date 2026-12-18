@@ -72,13 +72,15 @@ def logits_from_probs(probs: np.ndarray) -> np.ndarray:
     return np.log(np.clip(np.asarray(probs, dtype=float), 1e-12, 1))
 
 
-def low_confidence_threshold(probs: np.ndarray, y: np.ndarray, min_accuracy: float = 0.6,
+def low_confidence_threshold(probs: np.ndarray, y: np.ndarray, min_accuracy: float = 0.5,
                              grid=None, min_count: int = 30) -> float:
     """The app's "low confidence" cut-off, tuned on validation.
 
     Returns the largest t such that predictions with confidence below t were right
     less than min_accuracy of the time (and there are at least min_count of them).
-    Read it as: "below t, this model was right less than 60% of the time".
+    Read it as: "below t, this model was right less than half the time" (min_accuracy = 0.5).
+    Keep min_accuracy well under the model's overall accuracy: at 0.6, a model that is ~62% accurate
+    overall gets a threshold near 0.95 and flags almost every prediction.
     """
     grid = np.round(np.arange(0.40, 0.951, 0.05), 2) if grid is None else grid
     conf, correct = probs.max(1), probs.argmax(1) == y

@@ -179,4 +179,4 @@ app:
   github_user: gogoi-anuraj
   github_repo: code-mix-sentiment-analysis
   lstm_seed: 42
-  low_confidence_min_accuracy: 0.6   # "below this confidence, right less than 60% of the time"
+  low_confidence_min_accuracy: 0.5   # "below this confidence, right less than half the time"

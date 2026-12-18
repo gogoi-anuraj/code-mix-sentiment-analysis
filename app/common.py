@@ -23,8 +23,8 @@ TAG_COLORS = {"Hin": "#257de0", "Eng": "#f47230", "O": "#9a9a9a"}
 RESULTS_DIR = ROOT / "results"
 
 EXAMPLES = [
-    "movie ekdum bakwas thi yaar 😤",
     "Kya mast gaana hai, loved it ❤️",
+    "movie ekdum bakwas thi yaar 😤",
     "Kal India vs Pakistan match hai at 7 pm",
     "यह फ़िल्म बहुत अच्छी है",
     "@user sir aap jaise neta ki zarurat hai desh ko 🙏",
