@@ -1,0 +1,235 @@
+{
+  "settings": {
+    "tfidf": {
+      "model": "logreg",
+      "C": 0.3,
+      "features": "char",
+      "_source": "results log (Part 3, tfidf_logreg_A_s42_20261215-173417)"
+    },
+    "word_lstm": {
+      "embed_dim": 300,
+      "dropout": 0.4,
+      "word_dropout": 0.0,
+      "_source": "results log (Part 4, bilstm_attn_A_s44_20261216-161618)"
+    },
+    "char_lstm": {
+      "embed_dim": 100,
+      "dropout": 0.4,
+      "word_dropout": 0.0,
+      "_source": "results log (Part 4b, char_bilstm_attn_A_s44_20261216-181020)"
+    },
+    "muril_seeds": {
+      "A": [
+        42,
+        43,
+        44
+      ],
+      "B": [
+        42,
+        43,
+        44
+      ],
+      "Bgold": [
+        42
+      ]
+    }
+  },
+  "exp2": [
+    {
+      "model": "TF-IDF + LogReg",
+      "val A": "61.99",
+      "val B": "62.06",
+      "val Bgold": "61.56",
+      "val C": "62.52",
+      "val Δ B−A": "+0.07 [-1.0, +1.1]",
+      "val Δ C−A": "+0.53 [-0.2, +1.3]",
+      "test Δ B−A": "-0.03 [-1.0, +1.1]",
+      "test Δ C−A": "+0.73 [+0.0, +1.5]"
+    },
+    {
+      "model": "Word BiLSTM + attn",
+      "val A": "60.40 ± 0.52",
+      "val B": "60.74 ± 0.59",
+      "val Bgold": "60.33 ± 0.36",
+      "val C": "61.65 ± 0.87",
+      "val Δ B−A": "+0.35 [-0.7, +1.3]",
+      "val Δ C−A": "+1.25 [+0.6, +1.9]",
+      "test Δ B−A": "+1.47 [+0.4, +2.5]",
+      "test Δ C−A": "+2.18 [+1.5, +2.9]"
+    },
+    {
+      "model": "Char BiLSTM + attn",
+      "val A": "60.45 ± 0.81",
+      "val B": "60.84 ± 0.66",
+      "val Bgold": "60.57 ± 0.34",
+      "val C": "61.73 ± 0.15",
+      "val Δ B−A": "+0.40 [-0.5, +1.4]",
+      "val Δ C−A": "+1.28 [+0.6, +2.0]",
+      "test Δ B−A": "-0.28 [-1.3, +0.7]",
+      "test Δ C−A": "+1.30 [+0.6, +2.0]"
+    },
+    {
+      "model": "MuRIL",
+      "val A": "64.89 ± 0.48",
+      "val B": "64.64 ± 0.16",
+      "val Bgold": "64.78",
+      "val C": "65.49 ± 0.19",
+      "val Δ B−A": "-0.25 [-1.3, +0.8]",
+      "val Δ C−A": "+0.60 [-0.0, +1.3]",
+      "test Δ B−A": "+1.14 [+0.1, +2.2]",
+      "test Δ C−A": "+1.63 [+0.9, +2.3]"
+    }
+  ],
+  "exp3": [
+    {
+      "model": "TF-IDF + LogReg",
+      "val Δ Bgold−B": "-0.50 [-1.4, +0.3]",
+      "test Δ Bgold−B": "-0.51 [-1.4, +0.4]"
+    },
+    {
+      "model": "Word BiLSTM + attn",
+      "val Δ Bgold−B": "-0.41 [-1.3, +0.5]",
+      "test Δ Bgold−B": "-1.14 [-2.0, -0.2]"
+    },
+    {
+      "model": "Char BiLSTM + attn",
+      "val Δ Bgold−B": "-0.27 [-1.3, +0.8]",
+      "test Δ Bgold−B": "-0.11 [-1.1, +0.8]"
+    },
+    {
+      "model": "MuRIL",
+      "val Δ Bgold−B": "+0.19 [-1.0, +1.3]",
+      "test Δ Bgold−B": "+0.27 [-0.9, +1.4]"
+    }
+  ],
+  "means": [
+    {
+      "model": "Char BiLSTM + attn",
+      "approach": "A",
+      "val": 60.447,
+      "test": 66.391,
+      "val_novel": 60.484,
+      "reviews": 0.057
+    },
+    {
+      "model": "Char BiLSTM + attn",
+      "approach": "B",
+      "val": 60.845,
+      "test": 66.114,
+      "val_novel": 60.778,
+      "reviews": 28.482
+    },
+    {
+      "model": "Char BiLSTM + attn",
+      "approach": "Bgold",
+      "val": 60.571,
+      "test": 66.005,
+      "val_novel": 60.453,
+      "reviews": 22.765
+    },
+    {
+      "model": "Char BiLSTM + attn",
+      "approach": "C",
+      "val": 61.727,
+      "test": 67.691,
+      "val_novel": 61.699,
+      "reviews": 4.208
+    },
+    {
+      "model": "MuRIL",
+      "approach": "A",
+      "val": 64.89,
+      "test": 70.953,
+      "val_novel": 64.764,
+      "reviews": 28.959
+    },
+    {
+      "model": "MuRIL",
+      "approach": "B",
+      "val": 64.638,
+      "test": 72.094,
+      "val_novel": 64.511,
+      "reviews": 35.588
+    },
+    {
+      "model": "MuRIL",
+      "approach": "Bgold",
+      "val": 64.776,
+      "test": 71.867,
+      "val_novel": 64.574,
+      "reviews": 24.322
+    },
+    {
+      "model": "MuRIL",
+      "approach": "C",
+      "val": 65.489,
+      "test": 72.585,
+      "val_novel": 65.383,
+      "reviews": 32.39
+    },
+    {
+      "model": "TF-IDF + LogReg",
+      "approach": "A",
+      "val": 61.993,
+      "test": 69.131,
+      "val_novel": 61.96,
+      "reviews": 0.0
+    },
+    {
+      "model": "TF-IDF + LogReg",
+      "approach": "B",
+      "val": 62.064,
+      "test": 69.1,
+      "val_novel": 62.055,
+      "reviews": 32.804
+    },
+    {
+      "model": "TF-IDF + LogReg",
+      "approach": "Bgold",
+      "val": 61.564,
+      "test": 68.59,
+      "val_novel": 61.655,
+      "reviews": 34.353
+    },
+    {
+      "model": "TF-IDF + LogReg",
+      "approach": "C",
+      "val": 62.521,
+      "test": 69.865,
+      "val_novel": 62.488,
+      "reviews": 0.865
+    },
+    {
+      "model": "Word BiLSTM + attn",
+      "approach": "A",
+      "val": 60.395,
+      "test": 64.779,
+      "val_novel": 60.044,
+      "reviews": 0.619
+    },
+    {
+      "model": "Word BiLSTM + attn",
+      "approach": "B",
+      "val": 60.741,
+      "test": 66.25,
+      "val_novel": 60.513,
+      "reviews": 24.833
+    },
+    {
+      "model": "Word BiLSTM + attn",
+      "approach": "Bgold",
+      "val": 60.332,
+      "test": 65.109,
+      "val_novel": 59.979,
+      "reviews": 27.544
+    },
+    {
+      "model": "Word BiLSTM + attn",
+      "approach": "C",
+      "val": 61.646,
+      "test": 66.961,
+      "val_novel": 61.381,
+      "reviews": 1.821
+    }
+  ]
+}
