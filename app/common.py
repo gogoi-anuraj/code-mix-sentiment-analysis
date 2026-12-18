@@ -43,6 +43,11 @@ def load_pipeline() -> BhashaMix:
     """
     cfg = load_config()
     token = hf_token()
+    if not token:                       # Streamlit Community Cloud: Settings -> Secrets -> HF_TOKEN = "..."
+        try:
+            token = st.secrets.get("HF_TOKEN")
+        except Exception:
+            token = None
     if os.environ.get("BHASHAMIX_DEV_FAKE"):
         sys.path.insert(0, str(ROOT / "tests"))
         import tempfile
@@ -56,7 +61,7 @@ def load_pipeline() -> BhashaMix:
     muril = None
     if muril_src and os.environ.get("BHASHAMIX_NO_MURIL") != "1":
         try:
-            muril = load_muril(muril_src, token)
+            muril = load_muril(muril_src, token, dtype=cfg.get("app", {}).get("muril_dtype"))
         except Exception as e:          # app still works with the small models
             st.warning(f"MuRIL could not be loaded ({type(e).__name__}); using the smaller models only.")
     return BhashaMix(cfg, bundle, muril=muril)

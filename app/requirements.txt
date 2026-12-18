@@ -1,0 +1,19 @@
+# Used by Streamlit Community Cloud (it reads the requirements file next to app.py first).
+# CPU-only PyTorch: much smaller than the default CUDA build, and the server has no GPU.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.4
+# Pinned to the versions the models were saved with on Kaggle (Part 9), so they load identically.
+transformers==5.20.2
+tokenizers==0.23.3
+scikit-learn==1.6.1
+ctranslate2==4.9.4
+emoji==2.16.0
+wordfreq==3.1.1
+huggingface_hub==1.33.0
+numpy>=2.0,<2.4
+pandas>=2.2,<3
+streamlit==1.68.0
+plotly==7.2.0
+pyyaml
+ftfy
+joblib

@@ -173,6 +173,8 @@ experiments:
 app:
   hub_repo: null                   # null = same repo as transformer.hub_repo
   bundle_dir: app_models
+  muril_dtype: bfloat16            # half-size MuRIL in the app (fits Streamlit Community Cloud's memory)
+  hf_space: false  
   space_repo: gogoi-anuraj/code_mix
   github_user: gogoi-anuraj
   github_repo: code-mix-sentiment-analysis

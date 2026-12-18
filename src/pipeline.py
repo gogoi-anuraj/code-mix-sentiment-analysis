@@ -1,4 +1,4 @@
-"""BhashaMix inference: everything the app shows for one sentence or a file of sentences.
+"""everything the app shows for one sentence or a file of sentences.
 
     text -> tokens -> word language tags -> (Hindi words to Devanagari) -> sentiment models
 
@@ -103,11 +103,14 @@ def download_bundle(cfg: dict, token: str | None = None) -> Path:
     return Path(local) / sub
 
 
-def load_muril(source: str | Path, token: str | None = None, device="cpu"):
+def load_muril(source: str | Path, token: str | None = None, device="cpu", dtype: str | None = None):
+    """MuRIL tokenizer and model. dtype="bfloat16" halves its memory (about 950 MB -> 475 MB),
+    which is what lets it fit on Streamlit Community Cloud's free tier."""
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
     tok = AutoTokenizer.from_pretrained(source, token=token)
-    model = AutoModelForSequenceClassification.from_pretrained(source, token=token).to(device).eval()
+    kw = {"dtype": getattr(torch, dtype)} if dtype and dtype != "float32" else {}
+    model = AutoModelForSequenceClassification.from_pretrained(source, token=token, **kw).to(device).eval()
     return tok, model
 
 

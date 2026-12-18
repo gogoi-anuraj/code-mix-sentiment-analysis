@@ -118,3 +118,20 @@ def test_app_still_works_if_transliterator_fails(tmp_path, monkeypatch):
     app = BhashaMix(cfg, bundle, muril=muril)
     r = app.analyze("bahut accha movie", model="tfidf")
     assert app.translit_error.startswith("OSError") and r["norm"] == r["tokens"]
+
+
+def test_muril_in_bfloat16_gives_nearly_the_same_probabilities(tmp_path):
+    import torch
+    from app_fixtures import FakeEngine, make_bundle
+
+    from src.pipeline import load_muril
+
+    cfg, bundle, (tok, model) = make_bundle(tmp_path, epochs=1)
+    model.save_pretrained(tmp_path / "muril")
+    tok.save_pretrained(tmp_path / "muril")
+    full = BhashaMix(cfg, bundle, muril=load_muril(tmp_path / "muril"), transliterator=FakeEngine())
+    half = BhashaMix(cfg, bundle, muril=load_muril(tmp_path / "muril", dtype="bfloat16"), transliterator=FakeEngine())
+    assert next(half.muril.parameters()).dtype == torch.bfloat16
+    a = full.analyze("accha badhiya movie", model="muril")["proba"]
+    b = half.analyze("accha badhiya movie", model="muril")["proba"]
+    assert all(abs(a[k] - b[k]) < 0.02 for k in a)
