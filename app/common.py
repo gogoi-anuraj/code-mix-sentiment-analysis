@@ -78,7 +78,7 @@ def model_picker(app: BhashaMix, key: str) -> tuple[str, str]:
                                 help="A reads the text as typed. B first turns Hindi words into Devanagari. "
                                      "C averages the A and B models.")
     if model != "char_lstm":
-        st.sidebar.caption("Approaches B and C are offered for the char BiLSTM only: for MuRIL")
+        st.sidebar.caption("Approaches B and C are offered for the char BiLSTM only")
     return model, approach
 
 
