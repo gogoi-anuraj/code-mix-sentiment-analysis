@@ -150,17 +150,17 @@ Every part is a Kaggle notebook (free T4 GPU) that clones this repo and rebuilds
 
 | Notebook | Part |
 |---|---|
-| `00_setup_check` | environment and transliteration check |
-| `01_data_and_eda` | download SentiMix, EDA |
-| `02_preprocessing` | cleaning |
-| `03_baselines` | TF-IDF + LR / SVM |
-| `04_lstm_ladder`, `04b_lstm_rematch` | LSTM, BiLSTM, attention; char-aware rematch |
-| `05_token_tagger` | Hindi / English / Other tagger |
-| `06_transliteration` | IndicXlit + re-ranking |
-| `07_muril` | MuRIL fine-tuning and calibration |
-| `08a_transliteration_experiment` | approaches A / B / C, oracle, zero-shot |
-| `08b_robustness_and_efficiency` | significance, fusion, robustness, efficiency |
-| `09_app_and_deploy` | app models, Hub upload, deployment |
+| `1_setup_check` | environment and transliteration check |
+| `2_data_and_eda` | download SentiMix, EDA |
+| `3_preprocessing` | cleaning |
+| `4_baselines` | TF-IDF + LR / SVM |
+| `5_lstm_models`, `6_lstm_2` | LSTM, BiLSTM, attention; char-aware rematch |
+| `7_token_tagger` | Hindi / English / Other tagger |
+| `8_transliteration` | IndicXlit + re-ranking |
+| `9_muril` | MuRIL fine-tuning and calibration |
+| `10_transliteration_experiment` | approaches A / B / C, oracle, zero-shot |
+| `11_robustness_and_efficiency` | significance, fusion, robustness, efficiency |
+| `12_app_and_deploy` | app models, Hub upload, deployment |
 
 Settings live in [`configs/config.yaml`](configs/config.yaml); unit tests run with `pytest -q`.
 
@@ -180,7 +180,6 @@ src/                  data, preprocessing, models, training, evaluation, app pip
 notebooks/            one Kaggle notebook per part
 tests/                unit tests
 results/              results_log.csv, predictions, figures
-deploy/               optional Hugging Face Docker Space setup
 ```
 
 ## Limitations and future work
