@@ -129,10 +129,18 @@ tagger:
 
 transformer:
   model_name: google/muril-base-cased
-  lr: 2.0e-5
+  input_col: text_transformer   # emojis as words, @user / http placeholders (Part 2)
+  lr: 2.0e-5                    # small: pretrained weights only need gentle nudges
   batch_size: 16
   epochs: 4
-  max_len: 128
-  warmup_ratio: 0.1
+  patience: 2                   # early stopping on validation Macro-F1
+  max_len: 128                  # subword tokens; tweets are far shorter (checked in Part 7)
+  warmup_ratio: 0.1             # learning rate rises over the first 10% of steps, then falls
   weight_decay: 0.01
+  grad_clip: 1.0
   fp16: true
+  hub_repo: null
+
+calibration:
+  bins: 15
+  temperature_grid: [0.5, 5.0, 200]   # search range (low, high, points, log-spaced)

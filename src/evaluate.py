@@ -147,10 +147,14 @@ def save_predictions(cfg: dict, run_id: str, split: str, df: pd.DataFrame, y_pre
     return path
 
 
-def load_predictions(cfg: dict, model_prefix: str, split: str) -> pd.DataFrame | None:
-    """Latest saved predictions whose run id starts with model_prefix (e.g. 'tfidf_svm')."""
+def load_predictions(cfg: dict, model_prefix: str, split: str, approach: str = "A") -> pd.DataFrame | None:
+    """Latest saved predictions for one model and approach, e.g. ('tfidf_svm', 'val', 'A').
+
+    Run ids look like '<model>_<approach>_s<seed>_<time>', so matching '<model>_<approach>_'
+    keeps 'bilstm_attn' from also matching 'bilstm_attn_tuned'.
+    """
     folder = Path(cfg["paths"]["predictions_dir"])
-    files = sorted(folder.glob(f"{model_prefix}_*_{split}.csv")) if folder.exists() else []
+    files = sorted(folder.glob(f"{model_prefix}_{approach}_*_{split}.csv")) if folder.exists() else []
     return pd.read_csv(files[-1], dtype={"id": str}) if files else None
 
 

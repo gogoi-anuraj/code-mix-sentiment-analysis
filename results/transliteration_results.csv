@@ -1,0 +1,4 @@
+system,lambda,split,words,top1,top10,cer,old_all converted,old_≤ 3 letters,new_all converted,new_≤ 3 letters
+model order (λ = 0),0.0,test,2000.0,0.494,0.839,0.1303339853655002,,,,
+re-ranked (λ = 0.25),0.25,test,2000.0,0.5455,0.839,0.114645988839771,,,,
+known-word rate (val),0.25,val,,,,,"80.8% of 32,256","80.5% of 13,568","90.8% of 31,782","100.0% of 13,094"
