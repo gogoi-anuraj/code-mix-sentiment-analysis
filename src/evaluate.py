@@ -122,7 +122,7 @@ def log_result(cfg: dict, *, run_id: str, part: str, model: str, split: str, met
     new = pd.DataFrame([row], columns=LOG_COLUMNS)
     if path.exists():
         old = pd.read_csv(path).reindex(columns=LOG_COLUMNS)    # older logs gain the new columns
-        log = pd.concat([old, new], ignore_index=True)
+        log = pd.concat([old, new.dropna(axis=1, how="all")], ignore_index=True).reindex(columns=LOG_COLUMNS)
     else:
         log = new
     log.to_csv(path, index=False)

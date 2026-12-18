@@ -70,3 +70,21 @@ def reliability(probs: np.ndarray, y: np.ndarray, bins: int = 10):
 def logits_from_probs(probs: np.ndarray) -> np.ndarray:
     """Log-probabilities work as logits for temperature scaling of saved probabilities."""
     return np.log(np.clip(np.asarray(probs, dtype=float), 1e-12, 1))
+
+
+def low_confidence_threshold(probs: np.ndarray, y: np.ndarray, min_accuracy: float = 0.6,
+                             grid=None, min_count: int = 30) -> float:
+    """The app's "low confidence" cut-off, tuned on validation.
+
+    Returns the largest t such that predictions with confidence below t were right
+    less than min_accuracy of the time (and there are at least min_count of them).
+    Read it as: "below t, this model was right less than 60% of the time".
+    """
+    grid = np.round(np.arange(0.40, 0.951, 0.05), 2) if grid is None else grid
+    conf, correct = probs.max(1), probs.argmax(1) == y
+    best = float(grid[0])
+    for t in grid:
+        below = conf < t
+        if below.sum() >= min_count and correct[below].mean() < min_accuracy:
+            best = float(t)
+    return best
