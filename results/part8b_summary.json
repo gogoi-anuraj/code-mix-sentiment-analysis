@@ -1,0 +1,376 @@
+{
+  "ensemble_control": [
+    {
+      "model": "Word BiLSTM + attn",
+      "val A+A": 61.38,
+      "val A+B": 61.41,
+      "val Δ (A+B) − (A+A)": "+0.04 [-0.6, +0.7]",
+      "test A+A": 65.9,
+      "test A+B": 66.78,
+      "test Δ (A+B) − (A+A)": "+0.88 [+0.2, +1.5]"
+    },
+    {
+      "model": "Char BiLSTM + attn",
+      "val A+A": 61.29,
+      "val A+B": 61.58,
+      "val Δ (A+B) − (A+A)": "+0.29 [-0.5, +1.0]",
+      "test A+A": 67.87,
+      "test A+B": 68.14,
+      "test Δ (A+B) − (A+A)": "+0.27 [-0.5, +1.0]"
+    },
+    {
+      "model": "MuRIL",
+      "val A+A": 65.49,
+      "val A+B": 65.29,
+      "val Δ (A+B) − (A+A)": "-0.19 [-0.9, +0.5]",
+      "test A+A": 71.38,
+      "test A+B": 72.62,
+      "test Δ (A+B) − (A+A)": "+1.23 [+0.6, +1.9]"
+    }
+  ],
+  "zero_shot_polarity": [
+    {
+      "model": "TF-IDF + LogReg",
+      "approach": "A",
+      "Macro-F1 (pos vs neg)": 33.49,
+      "std": 0.0,
+      "runs": 1
+    },
+    {
+      "model": "TF-IDF + LogReg",
+      "approach": "B",
+      "Macro-F1 (pos vs neg)": 57.75,
+      "std": 0.0,
+      "runs": 1
+    },
+    {
+      "model": "TF-IDF + LogReg",
+      "approach": "Bgold",
+      "Macro-F1 (pos vs neg)": 61.87,
+      "std": 0.0,
+      "runs": 1
+    },
+    {
+      "model": "Word BiLSTM + attn",
+      "approach": "A",
+      "Macro-F1 (pos vs neg)": 35.58,
+      "std": 1.64,
+      "runs": 3
+    },
+    {
+      "model": "Word BiLSTM + attn",
+      "approach": "B",
+      "Macro-F1 (pos vs neg)": 56.36,
+      "std": 1.79,
+      "runs": 3
+    },
+    {
+      "model": "Word BiLSTM + attn",
+      "approach": "Bgold",
+      "Macro-F1 (pos vs neg)": 56.06,
+      "std": 2.67,
+      "runs": 3
+    },
+    {
+      "model": "Char BiLSTM + attn",
+      "approach": "A",
+      "Macro-F1 (pos vs neg)": 34.05,
+      "std": 0.55,
+      "runs": 3
+    },
+    {
+      "model": "Char BiLSTM + attn",
+      "approach": "B",
+      "Macro-F1 (pos vs neg)": 55.98,
+      "std": 2.95,
+      "runs": 3
+    },
+    {
+      "model": "Char BiLSTM + attn",
+      "approach": "Bgold",
+      "Macro-F1 (pos vs neg)": 56.29,
+      "std": 2.66,
+      "runs": 3
+    },
+    {
+      "model": "MuRIL",
+      "approach": "A",
+      "Macro-F1 (pos vs neg)": 61.27,
+      "std": 12.86,
+      "runs": 3
+    },
+    {
+      "model": "MuRIL",
+      "approach": "B",
+      "Macro-F1 (pos vs neg)": 72.84,
+      "std": 8.37,
+      "runs": 3
+    },
+    {
+      "model": "MuRIL",
+      "approach": "Bgold",
+      "Macro-F1 (pos vs neg)": 80.37,
+      "std": 0.0,
+      "runs": 1
+    }
+  ],
+  "muril_source": "hub:gogoi-anuraj/code_mix_repo",
+  "fusion_weight_muril": 0.8,
+  "fusion_curve": [
+    {
+      "w": 0.0,
+      "val": 61.993,
+      "test": 69.131
+    },
+    {
+      "w": 0.1,
+      "val": 63.759,
+      "test": 70.559
+    },
+    {
+      "w": 0.2,
+      "val": 64.669,
+      "test": 71.787
+    },
+    {
+      "w": 0.3,
+      "val": 64.954,
+      "test": 72.306
+    },
+    {
+      "w": 0.4,
+      "val": 65.2,
+      "test": 72.683
+    },
+    {
+      "w": 0.5,
+      "val": 65.431,
+      "test": 72.287
+    },
+    {
+      "w": 0.6,
+      "val": 65.135,
+      "test": 72.15
+    },
+    {
+      "w": 0.7,
+      "val": 65.494,
+      "test": 71.882
+    },
+    {
+      "w": 0.8,
+      "val": 65.497,
+      "test": 71.719
+    },
+    {
+      "w": 0.9,
+      "val": 65.301,
+      "test": 71.617
+    },
+    {
+      "w": 1.0,
+      "val": 65.267,
+      "test": 71.421
+    }
+  ],
+  "significance": [
+    {
+      "comparison": "MuRIL  vs  TF-IDF + SVM",
+      "val Δ Macro-F1": "+2.45 [+1.0, +4.0]",
+      "val p": 0.0,
+      "test Δ Macro-F1": "+2.25 [+0.7, +3.7]",
+      "test p": 0.003
+    },
+    {
+      "comparison": "MuRIL  vs  Char BiLSTM + attn",
+      "val Δ Macro-F1": "+3.90 [+2.2, +5.7]",
+      "val p": 0.0,
+      "test Δ Macro-F1": "+4.36 [+2.6, +6.0]",
+      "test p": 0.0
+    },
+    {
+      "comparison": "TF-IDF + SVM  vs  Char BiLSTM + attn",
+      "val Δ Macro-F1": "+1.44 [+0.0, +2.9]",
+      "val p": 0.025,
+      "test Δ Macro-F1": "+2.11 [+0.5, +3.7]",
+      "test p": 0.003
+    }
+  ],
+  "robustness": [
+    {
+      "perturbation": "letters repeated (bahut → bahuuuut)",
+      "model": "TF-IDF + SVM",
+      "tweets changed": 95.9,
+      "drop": -0.431,
+      "low": -1.345,
+      "high": 0.473,
+      "share of predictions flipped": 7.4
+    },
+    {
+      "perturbation": "letters repeated (bahut → bahuuuut)",
+      "model": "Char BiLSTM + attn",
+      "tweets changed": 95.9,
+      "drop": -4.992,
+      "low": -6.271,
+      "high": -3.66,
+      "share of predictions flipped": 16.2
+    },
+    {
+      "perturbation": "letters repeated (bahut → bahuuuut)",
+      "model": "MuRIL",
+      "tweets changed": 95.9,
+      "drop": -1.629,
+      "low": -2.667,
+      "high": -0.617,
+      "share of predictions flipped": 9.2
+    },
+    {
+      "perturbation": "punctuation removed",
+      "model": "TF-IDF + SVM",
+      "tweets changed": 45.167,
+      "drop": -0.095,
+      "low": -0.605,
+      "high": 0.44,
+      "share of predictions flipped": 2.167
+    },
+    {
+      "perturbation": "punctuation removed",
+      "model": "Char BiLSTM + attn",
+      "tweets changed": 45.167,
+      "drop": -0.465,
+      "low": -1.009,
+      "high": 0.101,
+      "share of predictions flipped": 2.967
+    },
+    {
+      "perturbation": "punctuation removed",
+      "model": "MuRIL",
+      "tweets changed": 45.167,
+      "drop": -0.429,
+      "low": -0.91,
+      "high": 0.078,
+      "share of predictions flipped": 2.267
+    },
+    {
+      "perturbation": "emojis removed",
+      "model": "TF-IDF + SVM",
+      "tweets changed": 20.033,
+      "drop": -0.178,
+      "low": -0.458,
+      "high": 0.119,
+      "share of predictions flipped": 0.9
+    },
+    {
+      "perturbation": "emojis removed",
+      "model": "Char BiLSTM + attn",
+      "tweets changed": 20.033,
+      "drop": -0.257,
+      "low": -0.702,
+      "high": 0.208,
+      "share of predictions flipped": 1.767
+    },
+    {
+      "perturbation": "emojis removed",
+      "model": "MuRIL",
+      "tweets changed": 20.033,
+      "drop": 0.085,
+      "low": -0.393,
+      "high": 0.557,
+      "share of predictions flipped": 2.033
+    },
+    {
+      "perturbation": "vowels dropped (bahut → bht)",
+      "model": "TF-IDF + SVM",
+      "tweets changed": 86.233,
+      "drop": -3.431,
+      "low": -4.608,
+      "high": -2.159,
+      "share of predictions flipped": 12.033
+    },
+    {
+      "perturbation": "vowels dropped (bahut → bht)",
+      "model": "Char BiLSTM + attn",
+      "tweets changed": 86.233,
+      "drop": -5.776,
+      "low": -7.092,
+      "high": -4.57,
+      "share of predictions flipped": 14.933
+    },
+    {
+      "perturbation": "vowels dropped (bahut → bht)",
+      "model": "MuRIL",
+      "tweets changed": 86.233,
+      "drop": -2.835,
+      "low": -4.022,
+      "high": -1.653,
+      "share of predictions flipped": 12.667
+    },
+    {
+      "perturbation": "random typos",
+      "model": "TF-IDF + SVM",
+      "tweets changed": 82.767,
+      "drop": -0.888,
+      "low": -1.751,
+      "high": -0.024,
+      "share of predictions flipped": 6.767
+    },
+    {
+      "perturbation": "random typos",
+      "model": "Char BiLSTM + attn",
+      "tweets changed": 82.767,
+      "drop": -3.031,
+      "low": -4.154,
+      "high": -1.961,
+      "share of predictions flipped": 10.267
+    },
+    {
+      "perturbation": "random typos",
+      "model": "MuRIL",
+      "tweets changed": 82.767,
+      "drop": -0.443,
+      "low": -1.347,
+      "high": 0.493,
+      "share of predictions flipped": 7.567
+    }
+  ],
+  "efficiency": [
+    {
+      "model": "TF-IDF + SVM",
+      "parameters": "199,467 weights",
+      "size MB": 2.7,
+      "ms/tweet one at a time": 1.77,
+      "ms/tweet batched": 0.2,
+      "test Macro-F1": 69.17
+    },
+    {
+      "model": "Char BiLSTM + attn",
+      "parameters": "1,638,665",
+      "size MB": 6.4,
+      "ms/tweet one at a time": 5.3,
+      "ms/tweet batched": 0.99,
+      "test Macro-F1": 67.06
+    },
+    {
+      "model": "MuRIL",
+      "parameters": "237,558,531",
+      "size MB": 912.3,
+      "ms/tweet one at a time": 83.34,
+      "ms/tweet batched": 52.6,
+      "test Macro-F1": 71.42
+    }
+  ],
+  "pipeline_ms": [
+    {
+      "step": "token tagger",
+      "ms/tweet": 1.17
+    },
+    {
+      "step": "transliteration, new words",
+      "ms/tweet": 175.11
+    },
+    {
+      "step": "transliteration, cached words",
+      "ms/tweet": 0.018
+    }
+  ]
+}
