@@ -139,7 +139,7 @@ transformer:
   weight_decay: 0.01
   grad_clip: 1.0
   fp16: true
-  hub_repo: null
+  hub_repo: gogoi-anuraj/code_mix_repo
 
 calibration:
   bins: 15
