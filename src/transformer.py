@@ -168,3 +168,54 @@ def tokenizer_stats(tokenizer, texts, max_len: int) -> dict:
     return {"p50": float(np.percentile(lengths, 50)), "p95": float(np.percentile(lengths, 95)),
             "p99": float(np.percentile(lengths, 99)), "max": int(lengths.max()),
             "share_over_max_len": float((lengths > max_len).mean()), "unk_rate": n_unk / max(1, n_tok)}
+
+
+def ensure_muril(cfg: dict, data: dict | None = None, device=None, verbose: bool = True, load_fn=None):
+    """The Approach A MuRIL from Part 7: local copy, then the Hub, then retrain one seed.
+
+    Returns (tokenizer, model, source). Order:
+      1. models/muril/best (if this session already has it)
+      2. transformer.hub_repo on the Hugging Face Hub (private repos need the HF_TOKEN secret)
+      3. fine-tune one seed now (about 10 minutes on a T4) and save it to models/muril/best
+    """
+    import json
+    from pathlib import Path
+
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+    from src.utils import get_device, hf_token, set_seed
+
+    t, labels = cfg["transformer"], cfg["data"]["labels"]
+    best_dir = Path(cfg["paths"]["models_dir"]) / "muril" / "best"
+    if (best_dir / "config.json").exists():
+        return AutoTokenizer.from_pretrained(best_dir), AutoModelForSequenceClassification.from_pretrained(best_dir), str(best_dir)
+    if t.get("hub_repo"):
+        try:
+            token = hf_token()
+            tok = AutoTokenizer.from_pretrained(t["hub_repo"], token=token)
+            model = AutoModelForSequenceClassification.from_pretrained(t["hub_repo"], token=token)
+            return tok, model, f"hub:{t['hub_repo']}"
+        except Exception as e:
+            if verbose:
+                print("Could not load", t["hub_repo"], "->", type(e).__name__, str(e)[:160])
+    if verbose:
+        print("No saved MuRIL found: fine-tuning one seed now (Approach A).")
+    if data is None:
+        from src.preprocessing import ensure_clean
+
+        data = ensure_clean(cfg, verbose=verbose)
+    device = device or get_device()
+    seed = t.get("retrain_seed", 44)
+    set_seed(seed)
+    tok, model = (load_fn or load_pretrained)(t["model_name"], len(labels), labels)
+    loaders = make_text_loaders({s: data[s] for s in ("train", "val")}, t["input_col"], tok, labels,
+                                t["max_len"], t["batch_size"], seed)
+    model, hist = train_transformer(model, loaders, device, epochs=t["epochs"], lr=t["lr"],
+                                    weight_decay=t["weight_decay"], warmup_ratio=t["warmup_ratio"], fp16=t["fp16"],
+                                    grad_clip=t["grad_clip"], patience=t["patience"], verbose=verbose)
+    best_dir.mkdir(parents=True, exist_ok=True)
+    model.save_pretrained(best_dir)
+    tok.save_pretrained(best_dir)
+    (best_dir / "run_info.json").write_text(json.dumps({"seed": seed, "labels": labels, "input_col": t["input_col"],
+                                                       "retrained_in": "ensure_muril"}, indent=2))
+    return tok, model.cpu(), "retrained (seed %d)" % seed

@@ -153,8 +153,7 @@ def load_predictions(cfg: dict, model_prefix: str, split: str, approach: str = "
     Run ids look like '<model>_<approach>_s<seed>_<time>', so matching '<model>_<approach>_'
     keeps 'bilstm_attn' from also matching 'bilstm_attn_tuned'.
     """
-    folder = Path(cfg["paths"]["predictions_dir"])
-    files = sorted(folder.glob(f"{model_prefix}_{approach}_*_{split}.csv")) if folder.exists() else []
+    files = find_predictions(cfg, model_prefix, split, approach)
     return pd.read_csv(files[-1], dtype={"id": str}) if files else None
 
 
@@ -214,3 +213,52 @@ def plot_confusion(ax, y_true, y_pred, labels: list[str], title: str = "") -> No
     if title:
         ax.set_title(title, fontsize=11)
     plt.setp(ax.get_xticklabels(), rotation=0)
+
+
+def _macro_f1_from_ids(y: np.ndarray, p: np.ndarray, k: int) -> float:
+    """Macro-F1 for integer labels 0..k-1 (fast, for bootstrap loops)."""
+    cm = np.bincount(y * k + p, minlength=k * k).reshape(k, k)
+    tp = np.diag(cm).astype(float)
+    denom = cm.sum(0) + cm.sum(1)
+    f1 = np.divide(2 * tp, denom, out=np.zeros(k), where=denom > 0)
+    return float(f1.mean())
+
+
+def paired_bootstrap(y_true, preds_a, preds_b, labels: list[str], n_samples: int = 1000, seed: int = 42,
+                     level: float = 0.95) -> dict:
+    """Is model B better than model A on the same tweets?
+
+    preds_a / preds_b are one prediction list, or a list of them (one per seed). Each
+    resample draws tweets with replacement and scores both sides on the *same* tweets,
+    averaging over seeds; the spread of (B - A) gives the interval. Pairing removes
+    the "which tweets happened to be in the set" noise that two separate intervals keep,
+    so it can detect smaller real differences.
+
+    Returns diff (B - A, full set), ci_low, ci_high, and p (share of resamples with B - A <= 0).
+    """
+    index = {l: i for i, l in enumerate(labels)}
+    y = np.array([index[v] for v in y_true])
+
+    def as_ids(preds):
+        preds = list(preds)
+        runs = preds if preds and not isinstance(preds[0], str) else [preds]
+        return [np.array([index[v] for v in run]) for run in runs]
+
+    A, B, k = as_ids(preds_a), as_ids(preds_b), len(labels)
+    score = lambda runs, idx: np.mean([_macro_f1_from_ids(y[idx], r[idx], k) for r in runs])
+    full = np.arange(len(y))
+    diff = score(B, full) - score(A, full)
+    rng = np.random.default_rng(seed)
+    diffs = np.empty(n_samples)
+    for i in range(n_samples):
+        idx = rng.integers(0, len(y), len(y))
+        diffs[i] = score(B, idx) - score(A, idx)
+    alpha = (1 - level) / 2
+    return {"diff": float(diff), "ci_low": float(np.quantile(diffs, alpha)),
+            "ci_high": float(np.quantile(diffs, 1 - alpha)), "p": float((diffs <= 0).mean())}
+
+
+def find_predictions(cfg: dict, model_prefix: str, split: str, approach: str = "A") -> list[Path]:
+    """All saved prediction files for one model and approach (one per seed), oldest first."""
+    folder = Path(cfg["paths"]["predictions_dir"])
+    return sorted(folder.glob(f"{model_prefix}_{approach}_*_{split}.csv")) if folder.exists() else []

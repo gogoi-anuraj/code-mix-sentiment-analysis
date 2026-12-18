@@ -144,3 +144,27 @@ transformer:
 calibration:
   bins: 15
   temperature_grid: [0.5, 5.0, 200]   # search range (low, high, points, log-spaced)
+
+
+experiments:
+  # Settings chosen in earlier parts are read from the results log;
+  # the values here are fallbacks if those rows are missing.
+  approaches: [A, B, Bgold]        # C is computed from A and B, no training of its own
+  tfidf: {model: logreg, C: 3, features: "word+char"}   # LogReg: C needs probabilities
+  word_lstm: {embed_dim: 300, dropout: 0.4, word_dropout: 0.0}
+  char_lstm: {embed_dim: 100, dropout: 0.4, word_dropout: 0.0}
+  muril_seeds:
+    A: [42, 43, 44]
+    B: [42, 43, 44]
+    Bgold: [42]
+  zero_shot:
+    repo: ai4bharat/IndicSentiment
+    lang: hi
+    splits: [validation, test]
+    text_col: INDIC REVIEW
+    label_col: LABEL
+  robustness:
+    seed: 13
+    rates: {elongation: 0.3, vowel_drop: 0.5, typos: 0.15}   # share of eligible words edited
+  fusion_weights: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+  latency_tweets: 200
