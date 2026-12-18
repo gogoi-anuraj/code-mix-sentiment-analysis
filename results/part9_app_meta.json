@@ -5,10 +5,11 @@
     "positive"
   ],
   "thresholds": {
-    "muril": 0.75,
-    "tfidf": 0.8,
-    "char_lstm": 0.95
+    "muril": 0.55,
+    "tfidf": 0.5,
+    "char_lstm": 0.7
   },
+  "low_confidence_min_accuracy": 0.5,
   "temperature": {
     "muril": 1.0
   },

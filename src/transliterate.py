@@ -1,4 +1,32 @@
 """Roman-to-Devanagari transliteration, word level and span level.
+
+Three layers:
+
+1. CT2Transliterator (word level)
+   AI4Bharat's IndicXlit model, converted to CTranslate2 so it runs on modern
+   Python (the official package needs fairseq, which breaks on Python 3.11+).
+   Gives the top-k Devanagari candidates for a Roman word, with model scores.
+
+2. Frequency re-ranking (Part 0 finding: the right answer was usually in the
+   top 3 but not first, e.g. kal -> काल before कल). Each candidate gets
+       final score = model score + lam * zipf(candidate)
+   where zipf is the word's frequency in real Hindi text (wordfreq, log10 scale,
+   0 for words never seen). Common real words beat rare or invented ones, which
+   also pushes down acronym-style outputs like आईडीआईएल for "dil". lam is tuned
+   on held-out Aksharantar pairs, not guessed.
+
+3. SpanTransliterator (sentence level)
+   Converts only the words the tagger marks Hin, and only Latin-script words
+   that look like real words. Everything else is kept: English words, names
+   the tagger calls Eng, placeholders, emojis, punctuation, numbers, and
+   all-consonant tokens like "bjp" or "bc" (acronyms and slang abbreviations).
+   Every unique word is transliterated once and cached.
+
+   Short-word safety rule (Part 6 finding): for very short words the model
+   often spells the letters out ("ki" -> ईकेआई, "to" -> ईटीओ). With 10
+   candidates the right word is usually present (की at #8, तो at #8) and
+   re-ranking picks it. If, for a word of 3 letters or fewer, even the best
+   re-ranked candidate is not a known Hindi word, the Roman word is kept.
 """
 
 from __future__ import annotations
@@ -276,7 +304,7 @@ def ensure_normalized(cfg: dict, verbose: bool = True) -> dict:
     folder.mkdir(parents=True, exist_ok=True)
     for s, df in frames.items():
         df.to_json(folder / f"{s}.jsonl", orient="records", lines=True, force_ascii=False)
-    (folder / "norm_meta.json").write_text(json.dumps({k: t[k] for k in t}, ensure_ascii=False, indent=2))
+    (folder / "norm_meta.json").write_text(json.dumps({k: t[k] for k in t}, ensure_ascii=False, indent=2), encoding="utf-8")
     if verbose:
         print("Saved normalized splits to", folder)
     return frames

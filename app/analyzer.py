@@ -8,7 +8,7 @@ from common import (EXAMPLES, MODELS, SENTIMENT_COLORS, attention_heatmap, badge
                     page_style, tag_chips)
 
 page_style()
-st.title("BhashaMix")
+st.title("CodeMix")
 st.caption("Sentiment for Hinglish as people actually type it: Roman script, Devanagari, or both, with emojis.")
 
 app = load_pipeline()
@@ -61,7 +61,7 @@ with right:
 
 # ------------------------------------------------------------------ language
 st.divider()
-st.markdown("**Word languages** (from the token tagger, Part 5)")
+st.markdown("**Word languages** (from the token tagger)")
 st.markdown(tag_chips(r["tokens"], r["tags"]), unsafe_allow_html=True)
 c = r["counts"]
 total = max(1, sum(c.values()))

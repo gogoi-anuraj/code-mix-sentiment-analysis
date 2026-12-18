@@ -19,7 +19,7 @@ collate
     padding), not to max_len. Short batches cost less, and the true lengths
     travel with the batch so the LSTM can skip the padding (see models.py).
 
-CharVocab
+CharVocab (Part 4b)
     The same idea for letters. With a CharVocab, every word also becomes a
     sequence of letter ids, so a word the word vocabulary has never seen
     ("bhut") still arrives with information: its letters, which it shares with
@@ -68,11 +68,11 @@ class Vocab:
         return sum(t in self.stoi for t in toks) / max(1, len(toks))
 
     def save(self, path: Path) -> None:
-        Path(path).write_text(json.dumps(self.itos, ensure_ascii=False))
+        Path(path).write_text(json.dumps(self.itos, ensure_ascii=False), encoding="utf-8")
 
     @classmethod
     def load(cls, path: Path) -> "Vocab":
-        return cls(json.loads(Path(path).read_text()))
+        return cls(json.loads(Path(path).read_text(encoding="utf-8")))
 
 
 class CharVocab:
@@ -95,11 +95,11 @@ class CharVocab:
         return [self.stoi.get(c, 1) for c in word[:max_word_len]] or [1]
 
     def save(self, path: Path) -> None:
-        Path(path).write_text(json.dumps(self.itos, ensure_ascii=False))
+        Path(path).write_text(json.dumps(self.itos, ensure_ascii=False), encoding="utf-8")
 
     @classmethod
     def load(cls, path: Path) -> "CharVocab":
-        return cls(json.loads(Path(path).read_text()))
+        return cls(json.loads(Path(path).read_text(encoding="utf-8")))
 
 
 class SentimentDataset(Dataset):

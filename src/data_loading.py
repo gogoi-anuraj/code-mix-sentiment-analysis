@@ -334,7 +334,7 @@ def save_splits(frames: dict, out_dir: Path, report: dict | None = None) -> None
     for split, df in frames.items():
         df[cols].to_json(out_dir / f"{split}.jsonl", orient="records", lines=True, force_ascii=False)
     if report is not None:
-        (out_dir / "data_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False))
+        (out_dir / "data_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print("Saved:", ", ".join(f"{s}.jsonl ({len(df)})" for s, df in frames.items()))
 
 
@@ -358,7 +358,7 @@ def ensure_processed(cfg: dict, verbose: bool = True) -> dict:
     """
     processed = Path(cfg["paths"]["processed_dir"])
     report_path = processed / "data_report.json"
-    current = report_path.exists() and json.loads(report_path.read_text()).get("loader_version") == LOADER_VERSION
+    current = report_path.exists() and json.loads(report_path.read_text(encoding="utf-8")).get("loader_version") == LOADER_VERSION
     if not current or not all((processed / f"{s}.jsonl").exists() for s in SPLITS):
         release = download_sentimix(cfg["paths"]["raw_dir"], cfg["data"]["sentimix_url"], cfg["data"]["sentimix_md5"])
         frames, report = load_sentimix(

@@ -217,5 +217,5 @@ def ensure_muril(cfg: dict, data: dict | None = None, device=None, verbose: bool
     model.save_pretrained(best_dir)
     tok.save_pretrained(best_dir)
     (best_dir / "run_info.json").write_text(json.dumps({"seed": seed, "labels": labels, "input_col": t["input_col"],
-                                                       "retrained_in": "ensure_muril"}, indent=2))
+                                                       "retrained_in": "ensure_muril"}, indent=2), encoding="utf-8")
     return tok, model.cpu(), "retrained (seed %d)" % seed

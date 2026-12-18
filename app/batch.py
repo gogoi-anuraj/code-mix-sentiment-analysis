@@ -127,6 +127,6 @@ with tab_results:
         st.info("Result figures are not bundled with this deployment.")
     summary = RESULTS_DIR / "part8b_summary.json"
     if summary.exists():
-        s = json.loads(summary.read_text())
-        with st.expander("Significance tests (paired bootstrap, Part 8b)"):
+        s = json.loads(summary.read_text(encoding="utf-8"))
+        with st.expander("Significance tests (paired bootstrap)"):
             st.dataframe(pd.DataFrame(s["significance"]), hide_index=True)

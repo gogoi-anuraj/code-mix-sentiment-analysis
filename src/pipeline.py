@@ -1,4 +1,4 @@
-"""everything the app shows for one sentence or a file of sentences.
+"""BhashaMix inference: everything the app shows for one sentence or a file of sentences.
 
     text -> tokens -> word language tags -> (Hindi words to Devanagari) -> sentiment models
 
@@ -56,7 +56,7 @@ def save_lstm(fit: dict, folder: Path, params: dict, cfg: dict) -> Path:
             "params": {k: v for k, v in params.items() if not k.startswith("_")},
             "lstm": {k: cfg["lstm"][k] for k in ("hidden_dim", "num_layers", "max_len")},
             "lstm_tuning": {k: cfg["lstm_tuning"][k] for k in ("char_embed_dim", "char_filters", "char_kernel", "max_word_len")}}
-    (folder / "meta.json").write_text(json.dumps(meta, indent=2))
+    (folder / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     return folder
 
 
@@ -65,7 +65,7 @@ def load_lstm(folder: Path, device="cpu") -> dict:
     from src.experiments import build_lstm
 
     folder = Path(folder)
-    meta = json.loads((folder / "meta.json").read_text())
+    meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
     vocab = Vocab.load(folder / "vocab.json")
     cvocab = CharVocab.load(folder / "char_vocab.json") if (folder / "char_vocab.json").exists() else None
     model = build_lstm(meta["model_type"], vocab, cvocab, meta["params"], meta["lstm"], meta["lstm_tuning"], 3)
@@ -133,7 +133,7 @@ class BhashaMix:
         from src.transliterate import HindiFrequency, SpanTransliterator, load_transliterator
 
         self.cfg, self.bundle, self.device = cfg, Path(bundle), torch.device(device)
-        self.meta = json.loads((self.bundle / "app_meta.json").read_text())
+        self.meta = json.loads((self.bundle / "app_meta.json").read_text(encoding="utf-8"))
         self.labels = self.meta["labels"]
         self.pcfg = cfg.get("preprocessing", {})
         self.tagger = Tagger.load(self.bundle / "tagger", device)
@@ -321,7 +321,7 @@ def write_bundle(folder: Path, cfg: dict, tfidf, lstm_fits: dict, lstm_params: d
     for ap, fit in lstm_fits.items():
         save_lstm(fit, folder / f"char_lstm_{ap}", lstm_params, cfg)
     shutil.copytree(tagger_dir, folder / "tagger")
-    (folder / "app_meta.json").write_text(json.dumps(meta, indent=2, default=str))
+    (folder / "app_meta.json").write_text(json.dumps(meta, indent=2, default=str), encoding="utf-8")
     return folder
 
 

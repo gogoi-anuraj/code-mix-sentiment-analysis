@@ -240,7 +240,7 @@ def ensure_clean(cfg: dict, verbose: bool = True) -> dict:
 
     clean_dir = Path(cfg["paths"]["clean_dir"])
     version_file = clean_dir / "clean_version.txt"
-    current = version_file.exists() and version_file.read_text().strip() == str(CLEAN_VERSION)
+    current = version_file.exists() and version_file.read_text(encoding="utf-8").strip() == str(CLEAN_VERSION)
     if current and all((clean_dir / f"{s}.jsonl").exists() for s in SPLITS):
         return {s: pd.read_json(clean_dir / f"{s}.jsonl", lines=True, dtype={"id": str}) for s in SPLITS}
 
@@ -263,5 +263,5 @@ def save_clean(frames: dict, clean_dir: Path) -> None:
     clean_dir.mkdir(parents=True, exist_ok=True)
     for split, df in frames.items():
         df.to_json(clean_dir / f"{split}.jsonl", orient="records", lines=True, force_ascii=False)
-    (clean_dir / "clean_version.txt").write_text(str(CLEAN_VERSION))
+    (clean_dir / "clean_version.txt").write_text(str(CLEAN_VERSION), encoding="utf-8")
     print("Saved clean splits:", ", ".join(f"{s} ({len(d)})" for s, d in frames.items()), "->", clean_dir)

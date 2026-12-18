@@ -43,10 +43,10 @@ def build_space(out: Path, root: Path, versions: dict, results_dir: Path, github
     for name in SPACE_RESULTS:
         if (Path(results_dir) / name).exists():
             shutil.copy(Path(results_dir) / name, out / "results" / name)
-    docker = (root / "deploy" / "Dockerfile.template").read_text()
+    docker = (root / "deploy" / "Dockerfile.template").read_text(encoding="utf-8")
     (out / "Dockerfile").write_text(docker.replace("{python}", versions.get("python", "3.11"))
-                                    .replace("{torch}", versions["torch"]))
-    readme = (root / "deploy" / "README_space.md").read_text()
-    (out / "README.md").write_text(readme.replace("{github_user}", github_user).replace("{github_repo}", github_repo))
-    (out / "requirements.txt").write_text(space_requirements(versions))
+                                    .replace("{torch}", versions["torch"]), encoding="utf-8")
+    readme = (root / "deploy" / "README_space.md").read_text(encoding="utf-8")
+    (out / "README.md").write_text(readme.replace("{github_user}", github_user).replace("{github_repo}", github_repo), encoding="utf-8")
+    (out / "requirements.txt").write_text(space_requirements(versions), encoding="utf-8")
     return out

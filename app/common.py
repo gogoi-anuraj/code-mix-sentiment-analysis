@@ -24,7 +24,7 @@ RESULTS_DIR = ROOT / "results"
 
 EXAMPLES = [
     "Kya mast gaana hai, loved it ❤️",
-    "movie ekdum bakwas thi yaar 😤",
+    "I hate this, ekdum faltu aur boring movie thi 👎",
     "Kal India vs Pakistan match hai at 7 pm",
     "यह फ़िल्म बहुत अच्छी है",
     "@user sir aap jaise neta ki zarurat hai desh ko 🙏",
@@ -72,14 +72,13 @@ def model_picker(app: BhashaMix, key: str) -> tuple[str, str]:
     avail = app.available()
     keys = list(avail)
     model = st.sidebar.selectbox("Model", keys, format_func=lambda k: MODELS[k]["name"], key=f"{key}_model",
-                                 help="MuRIL is the most accurate (Part 8b). The char BiLSTM is the one with "
+                                 help="MuRIL is the most accurate. The char BiLSTM is the one with "
                                       "attention weights, and the only one trained on both inputs.")
     approach = st.sidebar.radio("Input", avail[model], format_func=lambda a: APPROACHES[a], key=f"{key}_approach",
                                 help="A reads the text as typed. B first turns Hindi words into Devanagari. "
                                      "C averages the A and B models.")
     if model != "char_lstm":
-        st.sidebar.caption("Approaches B and C are offered for the char BiLSTM only: for MuRIL, Part 8 found "
-                           "that B's gain did not hold on validation, and it would need a second 900 MB model.")
+        st.sidebar.caption("Approaches B and C are offered for the char BiLSTM only: for MuRIL")
     return model, approach
 
 
@@ -127,4 +126,4 @@ def results_file(name: str):
     path = RESULTS_DIR / name
     if not path.exists():
         return None
-    return json.loads(path.read_text()) if path.suffix == ".json" else path
+    return json.loads(path.read_text(encoding="utf-8")) if path.suffix == ".json" else path
