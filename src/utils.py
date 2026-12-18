@@ -101,3 +101,13 @@ def describe_environment() -> dict:
         except ImportError:
             info[name] = "MISSING"
     return info
+
+
+def hf_token() -> str | None:
+    """Hugging Face token from a Kaggle secret named HF_TOKEN, or the HF_TOKEN environment variable."""
+    try:
+        from kaggle_secrets import UserSecretsClient
+
+        return UserSecretsClient().get_secret("HF_TOKEN")
+    except Exception:
+        return os.environ.get("HF_TOKEN")
